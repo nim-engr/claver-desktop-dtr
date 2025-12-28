@@ -51,7 +51,7 @@
             </div>
 
             <div class="col-md-2 d-flex align-items-end">
-                <button class="btn btn-primary w-100">
+                <button class="btn btn-primary" style="width: 300px;">
                     <i class="fas fa-file-alt me-2"></i>Generate
                 </button>
             </div>

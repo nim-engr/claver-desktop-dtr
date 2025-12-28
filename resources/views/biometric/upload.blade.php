@@ -8,13 +8,28 @@
     .carousel-control-next {
         display: none !important;
     }
+
+    /* Ensure action buttons match Employees page height and don't wrap */
+    .btn-equal {
+        width: 200px;                /* increased width */
+        display: inline-block;
+        text-align: center;
+        white-space: nowrap;         /* prevent text wrap and extra height */
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: .25rem .5rem;      /* match .btn-sm spacing */
+        font-size: 1.05rem;         /* match .btn-sm font-size */
+    }
+
+    @media (max-width: 576px) {
+        .btn-equal { width: 100%; }
+    }
 </style>
 
 <div class="page-header">
     <h3><i class="fas fa-upload me-2"></i>Biometric Data</h3>
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-decoration-none">Dashboard</a></li>
             <li class="breadcrumb-item active">Upload Biometric Data</li>
         </ol>
     </nav>
@@ -35,13 +50,14 @@
             <i class="fas fa-file-upload me-2"></i>Upload CSV File
         </h5>
     </div>
+
     <div class="card-body p-4">
         <form action="{{ route('biometric.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="row mb-3">
 
-                <div class="col-md-3">
+                <div class="col-12">
                     <label class="form-label fw-semibold">Select Month</label>
                     <select name="log_month" class="form-select" required>
                         <option value="">-- Month --</option>
@@ -51,7 +67,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-12 mt-3">
                     <label class="form-label fw-semibold">Select Year</label>
                     <select name="log_year" class="form-select" required>
                         <option value="">-- Year --</option>
@@ -63,19 +79,19 @@
 
             </div>
 
-
             <div class="row">
-                <div class="col-md-8">
+                <div class="col-12">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">
                             <i class="fas fa-file-csv me-2"></i>Select CSV File
                         </label>
-                        <input type="file" 
-                               name="csv_file" 
-                               class="form-control @error('csv_file') is-invalid @enderror" 
-                               accept=".csv" 
-                               required>
-                        
+
+                        <input type="file"
+                            name="csv_file"
+                            class="form-control @error('csv_file') is-invalid @enderror"
+                            accept=".csv"
+                            required>
+
                         @error('csv_file')
                             <div class="invalid-feedback">
                                 <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
@@ -89,8 +105,8 @@
                     </div>
                 </div>
 
-                <div class="col-md-4 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                <div class="col-12 d-flex align-items-center justify-content-center">
+                    <button type="submit" class="btn btn-primary btn-sm mb-0 btn-equal">
                         <i class="fas fa-cloud-upload-alt me-2"></i>Upload Data
                     </button>
                 </div>
@@ -118,14 +134,15 @@
     </div>
 
     <div class="card-body p-4">
-        <form action="{{ route('biometric.delete') }}" method="POST" 
+        <form action="{{ route('biometric.delete') }}" method="POST"
               onsubmit="return confirm('Are you sure you want to delete all logs for the selected month and year? This action cannot be undone.');">
 
             @csrf
             @method('DELETE')
 
             <div class="row">
-                <div class="col-md-3">
+
+                <div class="col-12">
                     <label class="form-label fw-semibold">Select Month</label>
                     <select name="delete_month" class="form-select" required>
                         <option value="">-- Month --</option>
@@ -135,7 +152,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-12 mt-3">
                     <label class="form-label fw-semibold">Select Year</label>
                     <select name="delete_year" class="form-select" required>
                         <option value="">-- Year --</option>
@@ -145,11 +162,12 @@
                     </select>
                 </div>
 
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-danger w-100 mt-2">
+                <div class="col-12 mt-3 d-flex align-items-center justify-content-center">
+                    <button type="submit" class="btn btn-danger btn-sm mb-0 btn-equal">
                         <i class="fas fa-trash me-2"></i>Delete Logs
                     </button>
                 </div>
+
             </div>
 
             <p class="text-muted small mt-2">
@@ -160,7 +178,6 @@
         </form>
     </div>
 </div>
-
 
 <!-- Export Single Employee Logs -->
 <div class="card shadow-sm mb-4 mt-4">
@@ -173,13 +190,13 @@
             Export biometric logs for <strong>a specific employee</strong> for the selected month and year.
         </p>
 
-        <a href="{{ route('biometric.select') }}" class="btn btn-primary">
-            <i class="fas fa-arrow-right me-2"></i>Open Export Form
-        </a>
+        <div class="d-flex align-items-center justify-content-center my-3">
+            <a href="{{ route('biometric.select') }}" class="btn btn-success btn-sm mb-0 btn-equal">
+                <i class="fas fa-arrow-right me-2"></i>Open Export Form
+            </a>
+        </div>
     </div>
 </div>
-
-
 
 <!-- Biometric Logs Card -->
 <div class="card shadow-sm">
@@ -221,7 +238,7 @@
                             <td>
                                 @if($log->employee)
                                     <div class="d-flex align-items-center">
-                                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2"
                                              style="width: 35px; height: 35px;">
                                             <span class="text-primary fw-bold">
                                                 {{ strtoupper(substr($log->employee->full_name, 0, 1)) }}

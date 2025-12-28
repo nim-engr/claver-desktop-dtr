@@ -13,8 +13,10 @@
 
 <!-- Statistics Cards -->
 <div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="card">
+
+    <!-- TOTAL EMPLOYEES -->
+    <div class="col-md-3 mb-12">
+        <div class="card shadow">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -29,53 +31,6 @@
         </div>
     </div>
 
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1" style="font-size: 0.875rem;">Active Today</p>
-                        <h3 class="mb-0 fw-bold">--</h3>
-                    </div>
-                    <div class="bg-success bg-opacity-10 p-3 rounded">
-                        <i class="fas fa-user-check fa-2x text-success"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1" style="font-size: 0.875rem;">On Leave</p>
-                        <h3 class="mb-0 fw-bold">--</h3>
-                    </div>
-                    <div class="bg-warning bg-opacity-10 p-3 rounded">
-                        <i class="fas fa-user-clock fa-2x text-warning"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1" style="font-size: 0.875rem;">Departments</p>
-                        <h3 class="mb-0 fw-bold">--</h3>
-                    </div>
-                    <div class="bg-info bg-opacity-10 p-3 rounded">
-                        <i class="fas fa-building fa-2x text-info"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- Employee List Card -->
@@ -86,7 +41,7 @@
                 <i class="fas fa-list me-2"></i>List of Employees
             </h5>
             <a href="{{ route('employee.index') }}" class="btn btn-light btn-sm">
-                <i class="fas fa-plus me-1"></i>Manage
+                <i class="fas fa-user-cog me-1"></i>Manage
             </a>
         </div>
     </div>
@@ -108,8 +63,7 @@
                             <th><i class="fas fa-hashtag me-2"></i>Biometric No.</th>
                             <th><i class="fas fa-user me-2"></i>Name</th>
                             <th><i class="fas fa-briefcase me-2"></i>Position</th>
-                            <th><i class="fas fa-info-circle me-2"></i>Status</th>
-                            <th><i class="fas fa-user-tie me-2"></i>Supervisor</th>
+                            <th style="width:120px;"><i class="fas fa-cog me-2"></i>Manage</th>
                         </tr>
                     </thead>
 
@@ -120,27 +74,17 @@
                                 <span class="badge bg-secondary">{{ $emp->biometric_number }}</span>
                             </td>
                             <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" 
-                                         style="width: 35px; height: 35px;">
-                                        <span class="text-primary fw-bold">
-                                            {{ strtoupper(substr($emp->full_name, 0, 1)) }}
-                                        </span>
-                                    </div>
-                                    <strong>{{ $emp->full_name }}</strong>
-                                </div>
+                                {{ $emp->first_name }}
+                                {{ $emp->middle_initial ? $emp->middle_initial . ' ' : '' }}
+                                {{ $emp->family_name }}
+                                {{ $emp->name_extension }}
                             </td>
                             <td>{{ $emp->position }}</td>
                             <td>
-                                @if($emp->employment_status == 'Active')
-                                    <span class="badge bg-success">
-                                        <i class="fas fa-check-circle me-1"></i>{{ $emp->employment_status }}
-                                    </span>
-                                @else
-                                    <span class="badge bg-secondary">{{ $emp->employment_status }}</span>
-                                @endif
+                                <a href="{{ route('employee.edit', $emp->id) }}" class="btn btn-sm btn-primary">
+                                    Manage
+                                </a>
                             </td>
-                            <td>{{ $emp->supervisor_full_name ?? 'N/A' }}</td>
                         </tr>
                         @endforeach
                     </tbody>

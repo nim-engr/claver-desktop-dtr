@@ -180,7 +180,21 @@
 
                 <div class="signature-space">
                     <div class="center" style="font-size:12px; font-weight:bold; text-align:center; margin-top:8px;">
-                            <div class="small"><span class="line"> {{ strtoupper($employee->supervisor_full_name ?? '') }}</span><br>
+                            <div class="small">
+                                <span class="line">
+
+                                    {{ 
+                                        strtoupper(
+                                            $employee->sup_first_name . ' ' .
+                                            ($employee->sup_middle_initial ? $employee->sup_middle_initial . ' ' : '') .
+                                            $employee->sup_family_name
+                                        )
+                                    }}
+
+                                    {{ $employee->sup_name_extension ? ' ' . $employee->sup_name_extension : '' }}
+
+                                </span>
+                                <br>
                                 <i>In Charge</i>
                             </div>
                     </div>
@@ -292,10 +306,25 @@
 
                 <div class="signature-space">
                     <div class="center" style="font-size:12px; font-weight:bold; text-align:center; margin-top:8px;">
-                            <div class="small"><span class="line"> {{ strtoupper($employee->supervisor_full_name ?? '') }}</span><br>
+                            <div class="small">
+                                <span class="line">
+
+                                    {{ 
+                                        strtoupper(
+                                            $employee->sup_first_name . ' ' .
+                                            ($employee->sup_middle_initial ? $employee->sup_middle_initial . ' ' : '') .
+                                            $employee->sup_family_name
+                                        )
+                                    }}
+
+                                    {{ $employee->sup_name_extension ? ' ' . $employee->sup_name_extension : '' }}
+
+                                </span>
+                                <br>
                                 <i>In Charge</i>
                             </div>
                     </div>
+
                 </div>
 
             </div>

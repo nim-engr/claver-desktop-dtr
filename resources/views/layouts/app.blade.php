@@ -106,6 +106,7 @@
             margin-left: var(--sidebar-width);
             padding: 2rem;
             min-height: 100vh;
+            width: calc(95% - var(--sidebar-width));
         }
 
         .page-header {
@@ -262,9 +263,24 @@
     <!-- Sidebar -->
     <div class="sidebar">
         <div class="sidebar-header">
-            <h4><i class="fas fa-fingerprint"></i> BIOMETRIC</h4>
-            <p>Employee Management System</p>
+
+            {{-- SNSU LOGO TOP LEFT --}}
+            <div style="text-align:center; margin-bottom:10px;">
+                <img src="{{ asset('images/snsu_logo.png') }}"
+                    alt="SNSU Logo"
+                    style="width:180px; height:auto; border-radius:6px;">
+            </div>
+
+            <h4 style="color:white; font-weight:700; margin-top:5px;">
+                BIOLOGS++
+            </h4>
+
+            <p style="color:#94a3b8; font-size:0.8rem; margin-top:2px;">
+                <i>Biometric to Daily Time Record (DTR)</i>
+            </p>
+
         </div>
+
 
         <ul class="nav flex-column nav-menu">
             <li class="nav-item">
@@ -295,6 +311,21 @@
                 </a>
             </li>
         </ul>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer" style="
+            position: absolute;
+            bottom: 15px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 0 10px;
+            font-size: 9px;            /* ~Font size 7 in Word */
+            color: #94a3b8;            /* Subtle gray text */
+            letter-spacing: 0.3px;
+        ">
+            Powered by SNSU KMIC • Engr. Nim Becerro
+        </div>
     </div>
 
     <!-- Main Content -->

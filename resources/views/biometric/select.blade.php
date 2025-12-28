@@ -43,7 +43,7 @@
             </div>
 
             <div class="col-md-2 d-flex align-items-end">
-                <button class="btn btn-danger w-100">
+                <button class="btn btn-danger" style="width: 300px;">
                     <i class="fas fa-file-pdf me-2"></i>Export PDF
                 </button>
             </div>
