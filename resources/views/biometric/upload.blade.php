@@ -127,6 +127,169 @@
     </div>
 </div>
 
+
+<!-- Export Single Employee Logs -->
+<div class="card shadow-sm mb-4 mt-4">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-file-pdf me-2"></i>Export Employee Logs to PDF
+        </h5>
+    </div>
+
+    <div class="card-body p-4">
+
+        <form action="{{ route('biometric.export.pdf') }}" method="GET">
+
+            <div class="row">
+
+                <!-- Employee -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Select Employee</label>
+                    <select name="employee_id" class="form-select" required>
+                        <option value="">-- Select Employee --</option>
+                        @foreach($employees as $emp)
+                            <option value="{{ $emp->id }}">
+                                {{ $emp->first_name }}
+                                {{ $emp->middle_initial ? $emp->middle_initial . '. ' : '' }}
+                                {{ $emp->last_name }}
+                                {{ $emp->name_extension }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Month -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Select Month</label>
+                    <select name="month" class="form-select" required>
+                        <option value="">-- Month --</option>
+                        @for ($m = 1; $m <= 12; $m++)
+                            <option value="{{ $m }}">
+                                {{ date('F', mktime(0,0,0,$m,1)) }}
+                            </option>
+                        @endfor
+                    </select>
+                </div>
+
+                <!-- Year -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Select Year</label>
+                    <select name="year" class="form-select" required>
+                        <option value="">-- Year --</option>
+                        @for ($y = date('Y'); $y >= date('Y') - 10; $y--)
+                            <option value="{{ $y }}">{{ $y }}</option>
+                        @endfor
+                    </select>
+                </div>
+
+                <!-- Button -->
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success btn-sm w-100 btn-equal">
+                        <i class="fas fa-file-pdf me-2"></i>Export PDF
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Biometric Logs Card -->
+<div class="card shadow-sm">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-white">
+                <i class="fas fa-history me-2"></i>Biometric Log Records
+            </h5>
+            <span class="badge bg-light text-dark">{{ $logs->total() }} Records</span>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        @if($logs->count() === 0)
+            <div class="text-center py-5">
+                <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+                <p class="text-muted mb-0">No biometric logs found.</p>
+                <p class="text-muted small">Upload a CSV file to see log records here.</p>
+            </div>
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-id-badge me-2"></i>PIN</th>
+                            <th><i class="fas fa-user me-2"></i>Employee Name</th>
+                            <th><i class="fas fa-clock me-2"></i>Log Time</th>
+                            <th><i class="fas fa-sign-in-alt me-2"></i>Time In / Out</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach($logs as $log)
+                        <tr>
+                            <td>
+                                <span class="badge bg-secondary">{{ $log->raw_pin }}</span>
+                            </td>
+
+                            <td>
+                                @if($log->employee)
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2"
+                                             style="width: 35px; height: 35px;">
+                                            <span class="text-primary fw-bold">
+                                                {{ strtoupper(substr($log->employee->full_name, 0, 1)) }}
+                                            </span>
+                                        </div>
+                                        <strong>{{ $log->employee->full_name }}</strong>
+                                    </div>
+                                @else
+                                    <span class="text-danger">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>Unknown Employee
+                                    </span>
+                                @endif
+                            </td>
+
+                            <td>
+                                <i class="far fa-calendar-alt me-2 text-muted"></i>
+                                {{ \Carbon\Carbon::parse($log->log_day_time)->format('M d, Y - h:i A') }}
+                            </td>
+
+                            <td>
+                                @if($log->in_out_mode == 0)
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-sign-in-alt me-1"></i>Time In
+                                    </span>
+                                @elseif($log->in_out_mode == 1)
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-sign-out-alt me-1"></i>Time Out
+                                    </span>
+                                @else
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-question-circle me-1"></i>Other ({{ $log->in_out_mode }})
+                                    </span>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer bg-white border-top">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        Showing {{ $logs->firstItem() }} to {{ $logs->lastItem() }} of {{ $logs->total() }} logs
+                    </small>
+                    {{ $logs->links() }}
+                </div>
+            </div>
+        @endif
+    </div>
+</div>
+
+
 <!-- Delete Logs Card -->
 <div class="card shadow-sm mb-4 mt-4">
     <div class="card-header bg-danger text-white">
@@ -176,118 +339,6 @@
             </p>
 
         </form>
-    </div>
-</div>
-
-<!-- Export Single Employee Logs -->
-<div class="card shadow-sm mb-4 mt-4">
-    <div class="card-header bg-secondary text-white">
-        <h5 class="mb-0"><i class="fas fa-file-pdf me-2"></i>Export Employee Logs to PDF</h5>
-    </div>
-
-    <div class="card-body">
-        <p class="text-muted mb-2">
-            Export biometric logs for <strong>a specific employee</strong> for the selected month and year.
-        </p>
-
-        <div class="d-flex align-items-center justify-content-center my-3">
-            <a href="{{ route('biometric.select') }}" class="btn btn-success btn-sm mb-0 btn-equal">
-                <i class="fas fa-arrow-right me-2"></i>Open Export Form
-            </a>
-        </div>
-    </div>
-</div>
-
-<!-- Biometric Logs Card -->
-<div class="card shadow-sm">
-    <div class="card-header">
-        <div class="d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 text-white">
-                <i class="fas fa-history me-2"></i>Biometric Log Records
-            </h5>
-            <span class="badge bg-light text-dark">{{ $logs->total() }} Records</span>
-        </div>
-    </div>
-
-    <div class="card-body p-0">
-        @if($logs->count() === 0)
-            <div class="text-center py-5">
-                <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
-                <p class="text-muted mb-0">No biometric logs found.</p>
-                <p class="text-muted small">Upload a CSV file to see log records here.</p>
-            </div>
-        @else
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th><i class="fas fa-id-badge me-2"></i>PIN</th>
-                            <th><i class="fas fa-user me-2"></i>Employee Name</th>
-                            <th><i class="fas fa-clock me-2"></i>Log Time</th>
-                            <th><i class="fas fa-sign-in-alt me-2"></i>Time In / Out</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach($logs as $log)
-                        <tr>
-                            <td>
-                                <span class="badge bg-secondary">{{ $log->pin }}</span>
-                            </td>
-
-                            <td>
-                                @if($log->employee)
-                                    <div class="d-flex align-items-center">
-                                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2"
-                                             style="width: 35px; height: 35px;">
-                                            <span class="text-primary fw-bold">
-                                                {{ strtoupper(substr($log->employee->full_name, 0, 1)) }}
-                                            </span>
-                                        </div>
-                                        <strong>{{ $log->employee->full_name }}</strong>
-                                    </div>
-                                @else
-                                    <span class="text-danger">
-                                        <i class="fas fa-exclamation-triangle me-1"></i>Unknown Employee
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td>
-                                <i class="far fa-calendar-alt me-2 text-muted"></i>
-                                {{ \Carbon\Carbon::parse($log->log_time)->format('M d, Y - h:i A') }}
-                            </td>
-
-                            <td>
-                                @if($log->in_out_mode == 0)
-                                    <span class="badge bg-success">
-                                        <i class="fas fa-sign-in-alt me-1"></i>Time In
-                                    </span>
-                                @elseif($log->in_out_mode == 1)
-                                    <span class="badge bg-danger">
-                                        <i class="fas fa-sign-out-alt me-1"></i>Time Out
-                                    </span>
-                                @else
-                                    <span class="badge bg-secondary">
-                                        <i class="fas fa-question-circle me-1"></i>Other ({{ $log->in_out_mode }})
-                                    </span>
-                                @endif
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="card-footer bg-white border-top">
-                <div class="d-flex justify-content-between align-items-center">
-                    <small class="text-muted">
-                        Showing {{ $logs->firstItem() }} to {{ $logs->lastItem() }} of {{ $logs->total() }} logs
-                    </small>
-                    {{ $logs->links() }}
-                </div>
-            </div>
-        @endif
     </div>
 </div>
 

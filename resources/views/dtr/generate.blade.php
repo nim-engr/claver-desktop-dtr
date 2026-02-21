@@ -16,9 +16,9 @@
                 <select name="full_name" class="form-select" required>
                     <option value="">-- Select Employee --</option>
                     @foreach($employees as $e)
-                        <option value="{{ $e->first_name }}|{{ $e->family_name }}"
+                        <option value="{{ $e->first_name }}|{{ $e->last_name }}"
                             @if(isset($employee) && $employee->id === $e->id) selected @endif>
-                            {{ $e->first_name }} {{ $e->family_name }}
+                            {{ $e->first_name }} {{ $e->last_name }}
                         </option>
                     @endforeach
                 </select>
@@ -64,8 +64,29 @@
 
 @if(isset($dtr))
 
-<!-- Title -->
-<h4 class="mb-3">Daily Time Record — {{ $employee->first_name }} {{ $employee->family_name }}</h4>
+
+
+
+{{-- Centered PDF Button --}}
+<div class="text-center mb-4">
+
+    <form action="{{ route('dtr.generate.pdf') }}" method="GET" class="d-inline">
+        <input type="hidden" name="full_name" value="{{ $employee->first_name }}|{{ $employee->last_name }}">
+        <input type="hidden" name="month" value="{{ request('month', $month) }}">
+        <input type="hidden" name="year" value="{{ request('year', $year) }}">
+
+        <button type="submit" class="btn btn-danger px-4">
+            <i class="fas fa-file-pdf me-2"></i>
+            PDF DTR (CS Form 48)
+        </button>
+    </form>
+
+</div>
+
+{{-- Title --}}
+<h4 class="mb-2 text-center">
+    Daily Time Record — {{ $employee->first_name }} {{ $employee->last_name }}
+</h4>
 
 <div class="card shadow-sm p-4">
 
@@ -75,7 +96,7 @@
                 <th rowspan="2" style="width: 8%;">Day</th>
                 <th colspan="2">A.M.</th>
                 <th colspan="2">P.M.</th>
-                <th rowspan="2">Undertime</th>
+                <th rowspan="2" style="width: 8%;">Remarks</th>
             </tr>
             <tr>
                 <th>Arrival</th>
@@ -87,36 +108,38 @@
 
         <tbody>
             @foreach($dtr as $day => $row)
-                <tr>
-                    <td>{{ sprintf('%02d', $day) }}</td>
-                    <td>{{ $row['am_in']  ?? '' }}</td>
-                    <td>{{ $row['am_out'] ?? '' }}</td>
-                    <td>{{ $row['pm_in']  ?? '' }}</td>
-                    <td>{{ $row['pm_out'] ?? '' }}</td>
+                <tr @if($row['day_of_week'] === 'Saturday' || $row['day_of_week'] === 'Sunday') style="background-color: #F5F5F5;" @elseif($row['has_missing']) class="table-warning" @endif>
+                    <td>
+                        {{ sprintf('%02d', $day) }}
+                        @if($row['has_missing'] && $row['day_of_week'] !== 'Saturday' && $row['day_of_week'] !== 'Sunday')
+                            <br><small class="text-danger" title="Missing: {{ implode(', ', $row['missing']) }}">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </small>
+                        @endif
+                    </td>
+                    @if($row['day_of_week'] === 'Saturday' || $row['day_of_week'] === 'Sunday')
+                        <td colspan="4" style="font-style: italic; color: #999;">--</td>
+                    @else
+                        <td style="@if($row['am_in'] === null) background-color: #F8F8F8; @endif">
+                            {{ $row['am_in'] ?? '' }}
+                        </td>
+                        <td style="@if($row['am_out'] === null) background-color: #F8F8F8; @endif">
+                            {{ $row['am_out'] ?? '' }}
+                        </td>
+                        <td style="@if($row['pm_in'] === null) background-color: #F8F8F8; @endif">
+                            {{ $row['pm_in'] ?? '' }}
+                        </td>
+                        <td style="@if($row['pm_out'] === null) background-color: #F8F8F8; @endif">
+                            {{ $row['pm_out'] ?? '' }}
+                        </td>
+                    @endif
                     <td></td>
                 </tr>
             @endforeach
         </tbody>
     </table>
 
-</div>
 
-    <div class="mt-4">
-
-        <form action="{{ route('dtr.generate.pdf') }}" method="GET">
-
-            <input type="hidden" name="full_name" value="{{ $employee->first_name }}|{{ $employee->family_name }}">
-            <input type="hidden" name="month" value="{{ $month }}">
-            <input type="hidden" name="year" value="{{ $year }}">
-
-            <button class="btn btn-danger">
-                <i class="fas fa-file-pdf me-2"></i>
-                Generate Official DTR (CS Form 48)
-            </button>
-
-        </form>
-
-    </div>
 
 
 @endif

@@ -3,10 +3,10 @@
 @section('content')
 
 <div class="page-header">
-    <h3><i class="fas fa-th-large me-2"></i>Employee Dashboard</h3>
+    <h3><i class="fas fa-th-large me-2"></i>Dashboard</h3>
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item active">Dashboard</li>
+            <li class="breadcrumb-item active">BIOLOGS++ : Biometric to Daily Time Record (DTR)</li>
         </ol>
     </nav>
 </div>
@@ -40,9 +40,6 @@
             <h5 class="mb-0 text-white">
                 <i class="fas fa-list me-2"></i>List of Employees
             </h5>
-            <a href="{{ route('employee.index') }}" class="btn btn-light btn-sm">
-                <i class="fas fa-user-cog me-1"></i>Manage
-            </a>
         </div>
     </div>
 
@@ -51,9 +48,6 @@
             <div class="text-center py-5">
                 <i class="fas fa-users fa-4x text-muted mb-3"></i>
                 <p class="text-muted mb-0">No employees found.</p>
-                <a href="{{ route('employee.index') }}" class="btn btn-primary mt-3">
-                    <i class="fas fa-plus me-2"></i>Add First Employee
-                </a>
             </div>
         @else
             <div class="table-responsive">
@@ -63,7 +57,6 @@
                             <th><i class="fas fa-hashtag me-2"></i>Biometric No.</th>
                             <th><i class="fas fa-user me-2"></i>Name</th>
                             <th><i class="fas fa-briefcase me-2"></i>Position</th>
-                            <th style="width:120px;"><i class="fas fa-cog me-2"></i>Manage</th>
                         </tr>
                     </thead>
 
@@ -71,20 +64,15 @@
                         @foreach($employees as $emp)
                         <tr>
                             <td>
-                                <span class="badge bg-secondary">{{ $emp->biometric_number }}</span>
+                                <span class="badge bg-secondary">{{ $emp->employee_pin }}</span>
                             </td>
                             <td>
                                 {{ $emp->first_name }}
                                 {{ $emp->middle_initial ? $emp->middle_initial . ' ' : '' }}
-                                {{ $emp->family_name }}
+                                {{ $emp->last_name }}
                                 {{ $emp->name_extension }}
                             </td>
                             <td>{{ $emp->position }}</td>
-                            <td>
-                                <a href="{{ route('employee.edit', $emp->id) }}" class="btn btn-sm btn-primary">
-                                    Manage
-                                </a>
-                            </td>
                         </tr>
                         @endforeach
                     </tbody>

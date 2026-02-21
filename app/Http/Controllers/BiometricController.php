@@ -6,19 +6,25 @@ use Illuminate\Http\Request;
 use App\Models\Employee;
 use App\Models\BiometricLog;
 use Barryvdh\DomPDF\Facade\Pdf;
-
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
 
 class BiometricController extends Controller
 {
     public function index()
     {
-    
-    // Get logs from newest to oldest (or change to asc if you want first → last)
-    $logs = \App\Models\BiometricLog::with('employee')->orderBy('log_time', 'desc')->paginate(20);
+    $logs = BiometricLog::with('employee')
+        ->orderBy('log_day_time', 'desc')
+        ->paginate(20);
 
-    return view('biometric.upload', compact('logs'));
+    $employees = Employee::orderBy('last_name')
+                    ->orderBy('first_name')
+                    ->get();
+
+    return view('biometric.upload', compact('logs', 'employees'));
     }
-
 
     public function store(Request $request)
     {
@@ -31,48 +37,95 @@ class BiometricController extends Controller
         $file = $request->file('csv_file');
         $rows = file($file->getRealPath(), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 
-        $imported = 0;
-        $skipped = 0;
+        $imported    = 0;
+        $skipped     = 0;
+        $skippedRows = [];
 
-        foreach ($rows as $line) {
+        // Pre-load all employees keyed by normalized PIN for optional matching
+        $employees = Employee::all()->keyBy(function ($emp) {
+            return ltrim($emp->employee_pin, '0');
+        });
 
-            $line = str_replace('"', '', $line);
-            $parts = preg_split('/\t+/', trim($line));
+        DB::transaction(function () use ($rows, $request, $employees, &$imported, &$skipped, &$skippedRows) {
+            $insertData = [];
 
-            if (count($parts) < 2) {
-                $skipped++;
-                continue;
+            foreach ($rows as $index => $line) {
+                // Remove UTF-8 BOM and quotes
+                $line = preg_replace('/^\xEF\xBB\xBF/', '', $line);
+                $line = str_replace('"', '', $line);
+                $line = trim($line);
+
+                if (empty($line)) {
+                    continue;
+                }
+
+                // Detect separator: tab or comma
+                if (strpos($line, "\t") !== false) {
+                    $parts = preg_split('/\t+/', $line);
+                } else {
+                    $parts = str_getcsv($line);
+                }
+
+                if (count($parts) < 2) {
+                    $skipped++;
+                    $skippedRows[] = "Row $index: $line";
+                    continue;
+                }
+
+                $pin    = ltrim(trim($parts[0]), '0'); // Normalize PIN
+                $rawTs  = trim($parts[1]);
+                $verify = isset($parts[2]) ? trim($parts[2]) : null;
+                $inout  = isset($parts[3]) ? trim($parts[3]) : null;
+                $w1     = isset($parts[4]) ? trim($parts[4]) : null;
+                $w2     = isset($parts[5]) ? trim($parts[5]) : null;
+
+                // Try to find employee by PIN, but proceed even if not found
+                $employeeId = null;
+                if (isset($employees[$pin])) {
+                    $employeeId = $employees[$pin]->id;
+                }
+
+                // Parse timestamp
+                try {
+                    $logTime = Carbon::createFromFormat('d/m/Y H:i', $rawTs);
+                } catch (InvalidFormatException $e) {
+                    // Fallback: try Carbon::parse for other formats
+                    try {
+                        $logTime = Carbon::parse($rawTs);
+                    } catch (\Exception $e2) {
+                        $skipped++;
+                        $skippedRows[] = "Row $index (invalid timestamp: $rawTs): $line";
+                        continue;
+                    }
+                }
+
+                $insertData[] = [
+                    'employee_id' => $employeeId, // Can be null if PIN not matched
+                    'raw_pin'     => $pin,
+                    'log_day_time'    => $logTime->format('Y-m-d H:i:s'),
+                    'log_month'   => $request->log_month,
+                    'log_year'    => $request->log_year,
+                    'verify_mode' => $verify,
+                    'in_out_mode' => $inout,
+                    'work_code'   => $w1,
+                    'reserved'    => $w2,
+                    'created_at'  => now()->format('Y-m-d H:i:s'),
+                    'updated_at'  => now()->format('Y-m-d H:i:s'),
+                ];
+
+                $imported++;
             }
 
-            $pin       = trim($parts[0]);
-            $timestamp = trim($parts[1]);
-            $verify    = $parts[2] ?? null;
-            $inout     = $parts[3] ?? null;
-            $w1        = $parts[4] ?? null;
-            $w2        = $parts[5] ?? null;
-
-            // Assign employee via PIN
-            $employee = Employee::where('biometric_number', $pin)->first();
-
-            if (!$employee) {
-                $skipped++;
-                continue;
+            // --- FIX #6: Chunk bulk inserts to avoid max_allowed_packet ---
+            foreach (array_chunk($insertData, 500) as $chunk) {
+                // --- FIX #3: Use upsert or insertOrIgnore to prevent duplicates ---
+                BiometricLog::insertOrIgnore($chunk);
             }
 
-            BiometricLog::create([
-                'employee_id' => $employee->id,
-                'pin'         => $pin,
-                'log_time'    => $timestamp,
-                'log_month'   => $request->log_month,
-                'log_year'    => $request->log_year,
-                'verify_mode' => $verify,
-                'in_out_mode' => $inout,
-                'work_code'   => $w1,
-                'reserved'    => $w2,
-            ]);
-
-            $imported++;
-        }
+            if (!empty($skippedRows)) {
+                Log::warning('Skipped biometric rows during import:', $skippedRows); // FIX #4
+            }
+        });
 
         return redirect()
             ->route('biometric.upload')
@@ -89,68 +142,60 @@ class BiometricController extends Controller
         $month = $request->delete_month;
         $year  = $request->delete_year;
 
-        // Count logs before deletion
-        $count = \App\Models\BiometricLog::where('log_month', $month)
+        $count = BiometricLog::where('log_month', $month)
                     ->where('log_year', $year)
                     ->count();
 
         if ($count === 0) {
-            return back()->with('success', "No logs found for $month/$year.");
+            return back()->with('info', "No logs found for {$month}/{$year}.");
         }
 
-        // Perform deletion
-        \App\Models\BiometricLog::where('log_month', $month)
+        BiometricLog::where('log_month', $month)
             ->where('log_year', $year)
             ->delete();
 
-        return back()->with('success', "Successfully deleted $count log(s) for $month/$year.");
+        return back()->with('success', "Successfully deleted {$count} log(s) for {$month}/{$year}.");
     }
-    
-    
+
     public function selectForPdf()
     {
-        $employees = \App\Models\Employee::orderBy('family_name')
-                                    ->orderBy('first_name')
-                                    ->get();
+        $employees = Employee::orderBy('last_name')
+                        ->orderBy('first_name')
+                        ->get();
 
         return view('biometric.select', compact('employees'));
     }
 
     public function exportEmployeePdf(Request $request)
     {
-        $request->validate([
-            'full_name' => 'required|string',
-            'month'     => 'required|integer|min:1|max:12',
-            'year'      => 'required|integer|min:2000|max:2100',
-        ]);
+    $request->validate([
+        'employee_id' => 'required|integer|exists:employees,id',
+        'month'       => 'required|integer|min:1|max:12',
+        'year'        => 'required|integer|min:2000|max:2100',
+    ]);
 
-        // Split full name into first + last
-        $nameParts = explode('|', $request->full_name); // safer delimiter
-        $firstName = $nameParts[0];
-        $familyName = $nameParts[1];
+    $employee = Employee::findOrFail($request->employee_id);
 
-        // Find employee using both first_name and family_name
-        $employee = \App\Models\Employee::where('first_name', $firstName)
-                    ->where('family_name', $familyName)
-                    ->firstOrFail();
+    $logs = BiometricLog::where('employee_id', $employee->id)
+        ->where('log_month', $request->month)
+        ->where('log_year', $request->year)
+        ->orderBy('log_day_time')
+        ->get()
+        ->groupBy(function ($log) {
+            return \Carbon\Carbon::parse($log->log_day_time)->format('Y-m-d');
+        });
 
-        // Now fetch logs
-        $logs = \App\Models\BiometricLog::where('employee_id', $employee->id)
-                    ->where('log_month', $request->month)
-                    ->where('log_year', $request->year)
-                    ->orderBy('log_time')
-                    ->get();
+    $monthName = \Carbon\Carbon::createFromFormat('m', $request->month)->format('F');
 
-        $monthName = date('F', mktime(0, 0, 0, $request->month, 1));
+    $pdf = Pdf::loadView('biometric.employee_pdf', [
+        'employee' => $employee,
+        'logs'     => $logs,
+        'month'    => $monthName,
+        'year'     => $request->year,
+    ])->setPaper('A4', 'landscape');
 
-        $pdf = Pdf::loadView('biometric.employee_pdf', [
-            'employee' => $employee,
-            'logs'     => $logs,
-            'month'    => $monthName,
-            'year'     => $request->year,
-        ])->setPaper('A4', 'portrait');
+    $filename = "{$employee->first_name}_{$employee->last_name}_{$monthName}_{$request->year}_logs.pdf";
 
-        return $pdf->download("{$employee->full_name}_{$monthName}_{$request->year}_logs.pdf");
+    return $pdf->download($filename);
     }
-
 }

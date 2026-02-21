@@ -11,14 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('employees', function (Blueprint $table) {
+        Schema::create('employees', function (Blueprint $table) {
         $table->id();
-        $table->string('biometric_number')->unique();
+        $table->string('employee_pin')->unique();
 
         // employee name
         $table->string('first_name');
         $table->string('middle_initial')->nullable();
-        $table->string('family_name');
+        $table->string('last_name');
         $table->string('name_extension')->nullable();
         
         // position and employment status
@@ -28,9 +28,10 @@ return new class extends Migration
         // supervisor name
         $table->string('sup_first_name');
         $table->string('sup_middle_initial')->nullable();
-        $table->string('sup_family_name');
+        $table->string('sup_last_name');
         $table->string('sup_name_extension')->nullable();
 
+        $table->softDeletes();
         $table->timestamps();
     });
     }

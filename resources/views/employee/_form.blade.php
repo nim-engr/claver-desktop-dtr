@@ -2,8 +2,8 @@
 
     <div class="col-md-4 mb-3">
         <label>Biometric Number</label>
-        <input type="text" name="biometric_number"
-               value="{{ old('biometric_number', $employee->biometric_number ?? '') }}"
+        <input type="text" name="employee_pin"
+               value="{{ old('employee_pin', $employee->employee_pin ?? '') }}"
                class="form-control" required>
     </div>
 
@@ -24,9 +24,9 @@
     </div>
 
     <div class="col-md-4 mb-3">
-        <label>Family Name</label>
-        <input type="text" name="family_name"
-               value="{{ old('family_name', $employee->family_name ?? '') }}"
+        <label>Last Name</label>
+        <input type="text" name="last_name"
+               value="{{ old('last_name', $employee->last_name ?? '') }}"
                class="form-control" required>
     </div>
 
@@ -68,9 +68,9 @@
     </div>
 
     <div class="col-md-4 mb-3">
-        <label>Supervisor Family Name</label>
-        <input type="text" name="sup_family_name"
-               value="{{ old('sup_family_name', $employee->sup_family_name ?? '') }}"
+        <label>Supervisor Last Name</label>
+        <input type="text" name="sup_last_name"
+               value="{{ old('sup_last_name', $employee->sup_last_name ?? '') }}"
                class="form-control" required>
     </div>
 

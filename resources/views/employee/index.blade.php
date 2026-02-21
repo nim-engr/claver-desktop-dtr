@@ -43,7 +43,7 @@
             <tbody>
                 @foreach($employees as $emp)
                 <tr>
-                    <td>{{ $emp->biometric_number }}</td>
+                    <td>{{ $emp->employee_pin }}</td>
                     <td>{{ $emp->full_name }}</td>
                     <td>{{ $emp->position }}</td>
                     <td>{{ $emp->employment_status }}</td>
@@ -67,8 +67,7 @@
 
         </table>
 
-        {{ $employees->links() }}
-
+    
     </div>
 </div>
 

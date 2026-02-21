@@ -9,29 +9,36 @@
 
         <div class="row mb-3">
 
+            <!-- Employee -->
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Select Employee</label>
-                <select name="full_name" class="form-select" required>
+                <select name="employee_id" class="form-select" required>
                     <option value="">-- Select Employee --</option>
                     @foreach($employees as $emp)
-                        <option value="{{ $emp->first_name }}|{{ $emp->family_name }}">
-                            {{ $emp->first_name }} {{ $emp->family_name }}
+                        <option value="{{ $emp->id }}">
+                            {{ $emp->first_name }}
+                            {{ $emp->middle_initial ? $emp->middle_initial . '. ' : '' }}
+                            {{ $emp->last_name }}
+                            {{ $emp->name_extension }}
                         </option>
                     @endforeach
                 </select>
             </div>
 
-
+            <!-- Month -->
             <div class="col-md-3">
                 <label class="form-label fw-semibold">Select Month</label>
                 <select name="month" class="form-select" required>
                     <option value="">-- Month --</option>
                     @for ($m = 1; $m <= 12; $m++)
-                        <option value="{{ $m }}">{{ date('F', mktime(0,0,0,$m,1)) }}</option>
+                        <option value="{{ $m }}">
+                            {{ date('F', mktime(0,0,0,$m,1)) }}
+                        </option>
                     @endfor
                 </select>
             </div>
 
+            <!-- Year -->
             <div class="col-md-3">
                 <label class="form-label fw-semibold">Select Year</label>
                 <select name="year" class="form-select" required>
@@ -42,8 +49,9 @@
                 </select>
             </div>
 
+            <!-- Button -->
             <div class="col-md-2 d-flex align-items-end">
-                <button class="btn btn-danger" style="width: 300px;">
+                <button type="submit" class="btn btn-danger w-100">
                     <i class="fas fa-file-pdf me-2"></i>Export PDF
                 </button>
             </div>

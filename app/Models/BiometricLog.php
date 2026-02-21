@@ -8,8 +8,8 @@ class BiometricLog extends Model
 {
     protected $fillable = [
         'employee_id',
-        'pin',
-        'log_time',
+        'raw_pin',
+        'log_day_time',
         'log_month',
         'log_year',
         'verify_mode',

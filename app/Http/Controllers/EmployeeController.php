@@ -10,7 +10,7 @@ class EmployeeController extends Controller
 {
     public function index()
     {
-        $employees = Employee::orderBy('id', 'asc')->paginate(10);
+        $employees = Employee::orderBy('id', 'asc')->get();
         return view('employee.index', compact('employees'));
     }
 

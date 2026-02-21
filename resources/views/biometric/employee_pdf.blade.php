@@ -2,46 +2,100 @@
 <html>
 <head>
     <style>
-        body { font-family: sans-serif; font-size: 12px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #555; padding: 6px; }
-        th { background: #f0f0f0; }
-        h2 { margin-bottom: 0; }
+        @page {
+            margin: 20px 25px;
+        }
+        body { 
+            font-family: Arial, sans-serif; 
+            font-size: 11px; 
+            margin: 0;
+        }
+        h2 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .info {
+            margin-bottom: 10px;
+            line-height: 1.4;
+            font-size: 10px;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        }
+        th, td { 
+            border: 1px solid #000; 
+            padding: 4px 6px;
+            font-size: 10px;
+            text-align: center;
+        }
+        th { 
+            background: #a0a0a0;
+            color: #fff;
+        }
+        tbody tr:nth-child(odd) {
+            background-color: #e6e6e6;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #ffffff;
+        }
+        td.date-col {
+            text-align: left;
+            font-weight: bold;
+            white-space: nowrap;
+            width: 100px;
+        }
+        td.time-col {
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
-
 <h2>Biometric Logs Report</h2>
-<p>
-    <strong>Employee:</strong> {{ $employee->full_name }}<br>
-    <strong>Month:</strong> {{ $month }}<br>
+<div class="info">
+    <strong>Employee:</strong>
+    {{ strtoupper($employee->first_name) }}
+    {{ $employee->middle_initial ? strtoupper($employee->middle_initial) . '. ' : '' }}
+    {{ strtoupper($employee->last_name) }}
+    {{ strtoupper($employee->name_extension) }}
+    <br>
+    <strong>Position:</strong> {{ strtoupper($employee->position ?? 'N/A') }} <br>
+    <strong>Biometric Number:</strong> {{ $employee->employee_pin ?? 'N/A' }} <br>
+    <strong>Month:</strong> {{ $month }} <br>
     <strong>Year:</strong> {{ $year }}
-</p>
+</div>
+
+@php
+    $dates = $logs->keys()->sort()->values();
+    $maxEntries = $logs->map(fn($dayLogs) => count($dayLogs))->max();
+@endphp
 
 <table>
     <thead>
         <tr>
-            <th>Date & Time</th>
-            <th>In/Out</th>
+            <th>Date</th>
+            @for($i = 1; $i <= $maxEntries; $i++)
+                <th>Log {{ $i }}</th>
+            @endfor
         </tr>
     </thead>
     <tbody>
-        @foreach($logs as $log)
+        @foreach($dates as $date)
+        @php
+            $dayLogs = $logs[$date];
+        @endphp
         <tr>
-            <td>{{ \Carbon\Carbon::parse($log->log_time)->format('M d, Y h:i A') }}</td>
-            <td>
-                @if($log->in_out_mode == 0)
-                    IN
-                @elseif($log->in_out_mode == 1)
-                    OUT
-                @else
-                    {{ $log->in_out_mode }}
-                @endif
-            </td>
+            <td class="date-col">{{ \Carbon\Carbon::parse($date)->format('F d, Y') }}</td>
+            @foreach($dayLogs as $log)
+            <td class="time-col">{{ \Carbon\Carbon::parse($log->log_day_time)->format('g:i a') }}</td>
+            @endforeach
+            @for($i = count($dayLogs); $i < $maxEntries; $i++)
+            <td></td>
+            @endfor
         </tr>
         @endforeach
     </tbody>
 </table>
-
 </body>
 </html>
